@@ -1,18 +1,21 @@
-bitcoin-seeder
-==============
+btg-seeder
+==========
 
-Bitcoin-seeder is a crawler for the Bitcoin network, which exposes a list
+BTG-seeder is a crawler for the Bitcoin Gold network, which exposes a list
 of reliable nodes via a built-in DNS server.
 
 Features:
 * regularly revisits known nodes to check their availability
 * bans nodes after enough failures, or bad behaviour
-* accepts nodes down to v0.3.19 to request new IP addresses from,
-  but only reports good post-v0.3.24 nodes.
+* requests new IP addresses only from BTG nodes running protocol 70016
+  (Bitcoin Gold v0.17.1) or newer, and only reports nodes meeting that
+  same minimum protocol version.
 * keeps statistics over (exponential) windows of 2 hours, 8 hours,
   1 day and 1 week, to base decisions on.
 * very low memory (a few tens of megabytes) and cpu requirements.
-* crawlers run in parallel (by default 24 threads simultaneously).
+* crawlers run in parallel (by default 96 threads simultaneously).
+* defaults to BTG mainnet magic e1476d44 and P2P port 8338; use
+  --testnet for BTG testnet magic e2486e45 and P2P port 18338.
 
 REQUIREMENTS
 ------------
@@ -41,7 +44,7 @@ e-mail address (with the @ part replaced by .) using -m.
 COMPILING
 ---------
 
-Compiling will require boost and ssl.  On debian systems, these are provided
+Compiling will require boost and ssl. On Debian systems, these are provided
 by `libboost-dev` and `libssl-dev` respectively.
 
 $ make
