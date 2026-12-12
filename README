@@ -8,8 +8,8 @@ Features:
 * regularly revisits known nodes to check their availability
 * bans nodes after enough failures, or bad behaviour
 * requests new IP addresses only from BTG nodes running protocol 70016
-  (Bitcoin Gold v0.17.1) or newer, and only reports nodes meeting that
-  same minimum protocol version.
+  or newer, and applies the same minimum to DNS selection. A protocol
+  number does not prove the peer is running a particular wallet release.
 * keeps statistics over (exponential) windows of 2 hours, 8 hours,
   1 day and 1 week, to base decisions on.
 * very low memory (a few tens of megabytes) and cpu requirements.
@@ -20,13 +20,16 @@ Features:
 REQUIREMENTS
 ------------
 
-$ sudo apt-get install build-essential libboost-all-dev libssl-dev
+Use a C++20 compiler. See README.md for the upstream revision, offline
+checks, BTG network defaults and remaining qualification limits.
+
+$ sudo apt-get install build-essential libboost-dev libssl-dev python3 perl
 
 USAGE
 -----
 
 Assuming you want to run a dns seed on dnsseed.example.com, you will
-need an authorative NS record in example.com's domain record, pointing
+need an authoritative NS record in example.com's domain record, pointing
 to for example vps.example.com:
 
 $ dig -t NS dnsseed.example.com
@@ -36,10 +39,11 @@ dnsseed.example.com.   86400    IN      NS     vps.example.com.
 
 On the system vps.example.com, you can now run dnsseed:
 
-./dnsseed -h dnsseed.example.com -n vps.example.com
+./dnsseed -h dnsseed.example.com -n vps.example.com -m admin.example.com
 
-If you want the DNS server to report SOA records, please provide an
-e-mail address (with the @ part replaced by .) using -m.
+The built-in DNS server requires -h, -n and -m. Supply the SOA mailbox
+with the @ part replaced by a dot. Use a separate data directory for
+each network. This example starts network activity.
 
 COMPILING
 ---------
@@ -59,7 +63,7 @@ output (either as part of development or sanity checking). You can inspect
 `dnsseed.dump` to inspect all nodes being tracked for crawling, or you can
 issue DNS requests directly. Example:
 
-$ dig @:: -p 15353 dnsseed.example.com
+$ dig @::1 -p 15353 dnsseed.example.com
        ^       ^    ^
        |       |    |__ Should match the host (-h) argument supplied to dnsseed
        |       |
@@ -84,3 +88,11 @@ the -p 15353 option.
 Another solution is allowing a binary to bind to ports < 1024 with setcap (IPv6 access-safe)
 
 $ setcap 'cap_net_bind_service=+ep' /path/to/dnsseed
+
+DNSSEC
+------
+
+The built-in DNS server does not support DNSSEC. Instead, dnsseed can
+periodically export a zone file with good nodes (see --zonefile), to be
+signed and served by an authoritative DNS server such as BIND. See
+README-dnssec.md for a setup guide.
