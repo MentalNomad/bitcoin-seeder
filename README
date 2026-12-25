@@ -1,29 +1,35 @@
-bitcoin-seeder
-==============
+btg-seeder
+==========
 
-Bitcoin-seeder is a crawler for the Bitcoin network, which exposes a list
+BTG-seeder is a crawler for the Bitcoin Gold network, which exposes a list
 of reliable nodes via a built-in DNS server.
 
 Features:
 * regularly revisits known nodes to check their availability
 * bans nodes after enough failures, or bad behaviour
-* accepts nodes down to v0.3.19 to request new IP addresses from,
-  but only reports good post-v0.3.24 nodes.
+* requests new IP addresses only from BTG nodes running protocol 70016
+  or newer, and applies the same minimum to DNS selection. A protocol
+  number does not prove the peer is running a particular wallet release.
 * keeps statistics over (exponential) windows of 2 hours, 8 hours,
   1 day and 1 week, to base decisions on.
 * very low memory (a few tens of megabytes) and cpu requirements.
-* crawlers run in parallel (by default 24 threads simultaneously).
+* crawlers run in parallel (by default 96 threads simultaneously).
+* defaults to BTG mainnet magic e1476d44 and P2P port 8338; use
+  --testnet for BTG testnet magic e2486e45 and P2P port 18338.
 
 REQUIREMENTS
 ------------
 
-$ sudo apt-get install build-essential libboost-all-dev libssl-dev
+Use a C++20 compiler. See README.md for the upstream revision, offline
+checks, BTG network defaults and remaining qualification limits.
+
+$ sudo apt-get install build-essential libboost-dev libssl-dev python3 perl
 
 USAGE
 -----
 
 Assuming you want to run a dns seed on dnsseed.example.com, you will
-need an authorative NS record in example.com's domain record, pointing
+need an authoritative NS record in example.com's domain record, pointing
 to for example vps.example.com:
 
 $ dig -t NS dnsseed.example.com
@@ -33,15 +39,16 @@ dnsseed.example.com.   86400    IN      NS     vps.example.com.
 
 On the system vps.example.com, you can now run dnsseed:
 
-./dnsseed -h dnsseed.example.com -n vps.example.com
+./dnsseed -h dnsseed.example.com -n vps.example.com -m admin.example.com
 
-If you want the DNS server to report SOA records, please provide an
-e-mail address (with the @ part replaced by .) using -m.
+The built-in DNS server requires -h, -n and -m. Supply the SOA mailbox
+with the @ part replaced by a dot. Use a separate data directory for
+each network. This example starts network activity.
 
 COMPILING
 ---------
 
-Compiling will require boost and ssl.  On debian systems, these are provided
+Compiling will require boost and ssl. On Debian systems, these are provided
 by `libboost-dev` and `libssl-dev` respectively.
 
 $ make
@@ -56,7 +63,7 @@ output (either as part of development or sanity checking). You can inspect
 `dnsseed.dump` to inspect all nodes being tracked for crawling, or you can
 issue DNS requests directly. Example:
 
-$ dig @:: -p 15353 dnsseed.example.com
+$ dig @::1 -p 15353 dnsseed.example.com
        ^       ^    ^
        |       |    |__ Should match the host (-h) argument supplied to dnsseed
        |       |
@@ -81,3 +88,11 @@ the -p 15353 option.
 Another solution is allowing a binary to bind to ports < 1024 with setcap (IPv6 access-safe)
 
 $ setcap 'cap_net_bind_service=+ep' /path/to/dnsseed
+
+DNSSEC
+------
+
+The built-in DNS server does not support DNSSEC. Instead, dnsseed can
+periodically export a zone file with good nodes (see --zonefile), to be
+signed and served by an authoritative DNS server such as BIND. See
+README-dnssec.md for a setup guide.
